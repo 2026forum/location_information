@@ -1,0 +1,27 @@
+name: location_information
+description: "A new Flutter project."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.3
+
+dependencies:
+  cloud_firestore: ^6.1.3
+  web: ^1.1.1
+  firebase_auth: ^6.2.0
+  firebase_core: ^4.5.0
+  flutter:
+    sdk: flutter
+  go_router: ^14.6.2
+  shared_preferences: ^2.3.3
+  url_launcher: ^6.3.1
+  flutter_colorpicker: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
