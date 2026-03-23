@@ -19,6 +19,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
   final _linkController = TextEditingController();
+  int _scoreLimit = -1;
   bool _isSubmitting = false;
   String? _errorMessage;
 
@@ -76,6 +77,7 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
         title: _titleController.text.trim().isEmpty ? null : _titleController.text.trim(),
         content: _contentController.text.trim().isEmpty ? null : _contentController.text.trim(),
         link: link.isEmpty ? null : link,
+        scoreLimit: _scoreLimit,
       );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -161,6 +163,19 @@ class _CreatePostScreenState extends State<CreatePostScreen> {
                 autocorrect: false,
                 validator: _validateLink,
                 onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<int>(
+                value: _scoreLimit,
+                decoration: InputDecoration(
+                  labelText: AppStrings.postScoreLimitLabel,
+                  border: const OutlineInputBorder(),
+                ),
+                items: List.generate(
+                  PostConstraints.scoreLimitMax - PostConstraints.scoreLimitMin + 1,
+                  (i) => PostConstraints.scoreLimitMax - i,
+                ).map((v) => DropdownMenuItem(value: v, child: Text('$v'))).toList(),
+                onChanged: (v) => setState(() => _scoreLimit = v ?? 0),
               ),
               if (_errorMessage != null) ...[
                 const SizedBox(height: 16),

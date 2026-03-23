@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 /// Domain model for a post. At least one of [title], [content], or [link] must be non-empty.
+/// [scoreLimit] when set (0 to -6): post is auto-deleted when score reaches this value via downvotes.
 class Post {
   const Post({
     required this.id,
@@ -13,6 +14,7 @@ class Post {
     this.downvotedBy = const [],
     this.commentCount = 0,
     this.authorDisplayName,
+    this.scoreLimit,
   });
 
   final String id;
@@ -26,6 +28,8 @@ class Post {
   final List<String> upvotedBy;
   final List<String> downvotedBy;
   final int commentCount;
+  /// When score reaches this value (0 to -6), post is auto-deleted. Null = no limit.
+  final int? scoreLimit;
 
   int get score => upvotedBy.length - downvotedBy.length;
 
@@ -45,6 +49,7 @@ class Post {
       downvotedBy: List<String>.from(data['downvotedBy'] ?? []),
       commentCount: (data['commentCount'] as num?)?.toInt() ?? 0,
       authorDisplayName: data['authorDisplayName'] as String?,
+      scoreLimit: (data['scoreLimit'] as num?)?.toInt(),
     );
   }
 
@@ -59,6 +64,7 @@ class Post {
       'downvotedBy': downvotedBy,
       'commentCount': commentCount,
       'authorDisplayName': authorDisplayName,
+      if (scoreLimit != null) 'scoreLimit': scoreLimit,
     };
   }
 
@@ -73,6 +79,7 @@ class Post {
     List<String>? downvotedBy,
     int? commentCount,
     String? authorDisplayName,
+    int? scoreLimit,
   }) {
     return Post(
       id: id ?? this.id,
@@ -85,6 +92,7 @@ class Post {
       downvotedBy: downvotedBy ?? this.downvotedBy,
       commentCount: commentCount ?? this.commentCount,
       authorDisplayName: authorDisplayName ?? this.authorDisplayName,
+      scoreLimit: scoreLimit ?? this.scoreLimit,
     );
   }
 }

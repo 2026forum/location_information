@@ -69,6 +69,7 @@ class AppStrings {
   static const String postValidationLinkInvalid = 'Please enter a valid, safe URL.';
   static const String postValidationLinkUnsafe = 'This link appears unsafe and cannot be used.';
   static const String postValidationTitleTooLong = 'Title must be 29 characters or less.';
+  static const String postScoreLimitLabel = 'Remove when score reaches';
 
   // ─── Comments ─────────────────────────────────────────────────────────────
   static const String commentAdd = 'Add a comment';

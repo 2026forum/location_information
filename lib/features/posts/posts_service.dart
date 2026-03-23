@@ -13,6 +13,8 @@ abstract final class FirestoreCollections {
 /// Post field constraints.
 abstract final class PostConstraints {
   static const int maxTitleLength = 29;
+  static const int scoreLimitMin = -6;
+  static const int scoreLimitMax = 0;
 }
 
 /// Handles CRUD for posts and comments.
@@ -26,10 +28,12 @@ class PostsService {
 
   /// Creates a post. At least one of title, content, or link must be non-empty.
   /// [link] must be valid and safe per [LinkValidator].
+  /// [scoreLimit] 0 to -6: post is auto-deleted when score reaches this via downvotes.
   Future<Post> createPost({
     String? title,
     String? content,
     String? link,
+    required int scoreLimit,
   }) async {
     final uid = AuthService.instance.currentUserId;
     if (uid == null) throw StateError('User must be signed in');
@@ -48,6 +52,9 @@ class PostsService {
     if (hasTitle && trimmedTitle.length > PostConstraints.maxTitleLength) {
       throw ArgumentError('Title must be ${PostConstraints.maxTitleLength} characters or less');
     }
+    if (scoreLimit < PostConstraints.scoreLimitMin || scoreLimit > PostConstraints.scoreLimitMax) {
+      throw ArgumentError('scoreLimit must be between ${PostConstraints.scoreLimitMin} and ${PostConstraints.scoreLimitMax}');
+    }
 
     final authorDisplayName = AuthService.instance.currentUserDisplayName;
     final doc = await _posts.add({
@@ -60,6 +67,7 @@ class PostsService {
       'upvotedBy': <String>[],
       'downvotedBy': <String>[],
       'commentCount': 0,
+      'scoreLimit': scoreLimit,
     });
 
     final snapshot = await doc.get();
@@ -124,6 +132,7 @@ class PostsService {
       final data = snap.data()!;
       final upvoted = List<String>.from(data['upvotedBy'] ?? []);
       final downvoted = List<String>.from(data['downvotedBy'] ?? []);
+      final scoreLimit = (data['scoreLimit'] as num?)?.toInt();
 
       if (downvoted.contains(uid)) {
         downvoted.remove(uid);
@@ -132,7 +141,19 @@ class PostsService {
         upvoted.remove(uid);
       }
 
+      final newScore = upvoted.length - downvoted.length;
+      final shouldDelete = scoreLimit != null && newScore <= scoreLimit;
+
       tx.update(ref, {'upvotedBy': upvoted, 'downvotedBy': downvoted});
+
+      if (shouldDelete) {
+        final commentsRef = _comments(postId);
+        final commentsSnap = await tx.get(commentsRef);
+        for (final doc in commentsSnap.docs) {
+          tx.delete(doc.reference);
+        }
+        tx.delete(ref);
+      }
     });
   }
 
