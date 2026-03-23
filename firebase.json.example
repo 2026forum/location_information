@@ -1,5 +1,17 @@
 {
   "firestore": {
     "rules": "firestore.rules"
+  },
+  "hosting": {
+    "public": "deploy",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "rewrites": [
+      { "source": "/feed", "destination": "/feed/index.html" },
+      { "source": "/feed/**", "destination": "/feed/index.html" },
+      { "source": "/app2", "destination": "/app2/index.html" },
+      { "source": "/app2/**", "destination": "/app2/index.html" },
+      { "source": "/app3", "destination": "/app3/index.html" },
+      { "source": "/app3/**", "destination": "/app3/index.html" }
+    ]
   }
 }

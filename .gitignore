@@ -54,6 +54,9 @@ lib/firebase_options.dart
 .firebaserc
 firebase.json
 
+# Deploy folder (regenerated from build/web)
+deploy/
+
 # Environment files and secrets
 .env
 .env.*
